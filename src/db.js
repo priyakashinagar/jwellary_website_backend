@@ -37,6 +37,11 @@ async function startLocalMongo(dbPath) {
 export async function connectDB() {
   let uri = process.env.MONGO_URI;
 
+  // Serverless hosts (Vercel) cannot run a local mongod — a real database is required there
+  if (!uri && process.env.VERCEL) {
+    throw new Error("MONGO_URI is not set. Add your MongoDB Atlas connection string in Vercel → Settings → Environment Variables.");
+  }
+
   if (!uri) {
     const dbPath = path.resolve(here, "../.mongo-data");
     fs.mkdirSync(dbPath, { recursive: true });

@@ -26,6 +26,22 @@ Run only one instance at a time when using the built-in MongoDB.
 An empty database is seeded automatically with categories, 22 products, banners, settings and reviews
 (`src/seed/catalog.js`).
 
+## Deploy on Vercel
+
+1. Create a free **MongoDB Atlas** cluster → Database Access: add a user → Network Access: allow `0.0.0.0/0`
+   → copy the connection string (`mongodb+srv://…/gahna?retryWrites=true&w=majority`).
+2. Vercel → **Add New Project** → import this repo. Framework preset: **Other**. Leave build settings empty
+   (`vercel.json` routes every request to `api/index.js`).
+3. **Environment Variables**:
+
+   | Key | Value |
+   | --- | --- |
+   | `MONGO_URI` | your Atlas connection string |
+   | `FRONTEND_ORIGIN` | your frontend URL, e.g. `https://jwellary-website.vercel.app` |
+
+4. Deploy, then open `https://<backend>.vercel.app/api/health` → `{"ok":true}`.
+   The first request seeds the starter catalogue into the empty Atlas database.
+
 ## API
 
 | Method | Route | Notes |
