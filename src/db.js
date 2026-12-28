@@ -35,7 +35,8 @@ async function startLocalMongo(dbPath) {
 // Connects to MONGO_URI, or — when it is not set — boots a local MongoDB whose
 // data lives in backend/.mongo-data so development works without installing Mongo.
 export async function connectDB() {
-  let uri = process.env.MONGO_URI;
+  // MONGODB_URI is the name used by Vercel’s MongoDB Atlas integration; accept either
+  let uri = (process.env.MONGO_URI || process.env.MONGODB_URI || "").trim();
 
   // Serverless hosts (Vercel) cannot run a local mongod — a real database is required there
   if (!uri && process.env.VERCEL) {

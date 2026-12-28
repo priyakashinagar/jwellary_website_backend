@@ -9,7 +9,7 @@ let ready = null;
 // Turns a connection error into a hint that is safe to show (no credentials or hostnames)
 function dbHint(err) {
   const msg = String(err?.message || "");
-  if (/MONGO_URI is not set/.test(msg)) return "MONGO_URI is not set in Vercel → Settings → Environment Variables (then redeploy).";
+  if (/MONGO_URI is not set/.test(msg)) return "MONGO_URI (or MONGODB_URI) is not set for this deployment. Add it in the BACKEND project → Settings → Environment Variables with Production ticked, then Redeploy.";
   if (/bad auth|authentication failed/i.test(msg)) return "MongoDB rejected the username/password in MONGO_URI.";
   if (/whitelist|not authorized|IP|ENOTFOUND|ETIMEOUT|Server selection timed out|querySrv/i.test(msg)) {
     return "Cannot reach MongoDB Atlas — allow 0.0.0.0/0 in Atlas → Network Access and check the cluster address in MONGO_URI.";
