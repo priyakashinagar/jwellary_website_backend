@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,7 +52,16 @@ export async function connectDB() {
     console.log("ℹ MONGO_URI not set — using local MongoDB in backend/.mongo-data");
   }
 
-  await mongoose.connect(uri);
+  try {
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 15000 });
+  } catch (err) {
+    // Some ISPs / home routers refuse the DNS SRV lookup that mongodb+srv:// needs.
+    // Retry once through public resolvers before giving up.
+    if (!/querySrv|ENOTFOUND|ECONNREFUSED.*_mongodb/i.test(String(err?.message))) throw err;
+    console.warn("ℹ DNS lookup for MongoDB failed — retrying with public DNS (Google / Cloudflare)");
+    dns.setServers(["8.8.8.8", "1.1.1.1", ...dns.getServers()]);
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 15000 });
+  }
   console.log(`✓ MongoDB connected (${mongoose.connection.name})`);
 }
 
