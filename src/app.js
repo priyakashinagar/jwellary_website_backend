@@ -11,13 +11,15 @@ import { bannerRoutes, contactRoutes, reviewRoutes, settingsRoutes, shippingRout
 const app = express();
 // Frontend origins allowed to call this API (comma-separated in FRONTEND_ORIGIN)
 const allowedOrigins = (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
-  .split(",").map(o => o.trim()).filter(Boolean);
+  .split(",").map(o => o.trim().replace(/\/$/, "")).filter(Boolean);
+// The storefront's own Vercel domains (production + preview deployments) are always allowed
+const STOREFRONT_ORIGIN = /^https:\/\/(jwellary-website|jwellarywebsite)(-[a-z0-9-]+)?\.vercel\.app$/;
 const isDev = process.env.NODE_ENV !== "production" && !process.env.VERCEL;
 app.use(cors({
   credentials: true,
   origin(origin, cb) {
     // Same-origin / server-to-server requests have no Origin header
-    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+    if (!origin || allowedOrigins.includes(origin) || STOREFRONT_ORIGIN.test(origin)) return cb(null, true);
     // Local development: any localhost port (Vite may move to 5174, 5175…)
     if (isDev && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return cb(null, true);
     return cb(null, false);
